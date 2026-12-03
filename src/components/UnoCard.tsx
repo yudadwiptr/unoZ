@@ -1,9 +1,15 @@
 "use client";
 
-import { Ban, RefreshCw, Shield, Shuffle, Sparkles } from "lucide-react";
+import { ArrowLeftRight, Ban, RefreshCw, Shield, Shuffle, Sparkles } from "lucide-react";
 import React from "react";
 import { type CardSkinId, useCardSkin } from "@/components/CardSkin";
-import { COLOR_META, getCardDisplayName, getDrawAmount, isMegaDraw } from "@/lib/constants";
+import {
+  COLOR_META,
+  getCardDisplayName,
+  getDrawAmount,
+  isMegaDraw,
+  isUltraDraw,
+} from "@/lib/constants";
 import type { Card, CardColor } from "@/types/game";
 
 /** Colorblind-friendly corner symbol:
@@ -80,6 +86,7 @@ const SIZE_STYLE: Record<
     numeral: string;
     plus: string;
     mega10: string;
+    mega100: string;
     icon: string;
     corner: string;
     cornerIcon: string;
@@ -94,6 +101,7 @@ const SIZE_STYLE: Record<
     numeral: "text-xl",
     plus: "text-base",
     mega10: "text-sm",
+    mega100: "text-[11px] tracking-tighter",
     icon: "w-4 h-4",
     corner: "text-[10px]",
     cornerIcon: "w-2.5 h-2.5",
@@ -107,6 +115,7 @@ const SIZE_STYLE: Record<
     numeral: "text-3xl",
     plus: "text-2xl",
     mega10: "text-xl",
+    mega100: "text-base tracking-tighter",
     icon: "w-6 h-6",
     corner: "text-xs",
     cornerIcon: "w-3 h-3",
@@ -120,6 +129,7 @@ const SIZE_STYLE: Record<
     numeral: "text-4xl sm:text-[2.75rem]",
     plus: "text-3xl sm:text-4xl",
     mega10: "text-2xl sm:text-3xl",
+    mega100: "text-xl sm:text-2xl tracking-tighter",
     icon: "w-8 h-8 sm:w-9 sm:h-9",
     corner: "text-xs sm:text-sm",
     cornerIcon: "w-3 h-3 sm:w-3.5 sm:h-3.5",
@@ -133,6 +143,7 @@ const SIZE_STYLE: Record<
     numeral: "text-5xl sm:text-6xl",
     plus: "text-4xl sm:text-5xl",
     mega10: "text-3xl sm:text-4xl",
+    mega100: "text-2xl sm:text-3xl tracking-tighter",
     icon: "w-10 h-10 sm:w-11 sm:h-11",
     corner: "text-base",
     cornerIcon: "w-4 h-4",
@@ -171,6 +182,8 @@ export function UnoCard({
   const isWild = card.color === "wild";
   const isZCard = card.value === "z_swap" || card.value === "z_shield";
   const isMega = isMegaDraw(card.value);
+  const isUltra = isUltraDraw(card.value);
+  const isTrade = card.value === "wild_trade";
   const s = SIZE_STYLE[size];
   const kind = isZCard
     ? card.value === "z_swap"
@@ -178,10 +191,16 @@ export function UnoCard({
       : "zshield"
     : isMega
     ? "mega"
+    : isTrade
+    ? "trade"
     : card.color;
 
-  const bgStyle = isMega
+  const bgStyle = isUltra
+    ? "bg-gradient-to-br from-amber-300 via-rose-600 to-black"
+    : isMega
     ? "bg-gradient-to-br from-rose-600 via-red-800 to-zinc-950"
+    : isTrade
+    ? "bg-gradient-to-br from-emerald-400 via-teal-600 to-sky-950"
     : isZCard
     ? card.value === "z_swap"
       ? "bg-gradient-to-br from-fuchsia-500 via-purple-700 to-indigo-950"
@@ -211,7 +230,12 @@ export function UnoCard({
         case "wild6":
         case "wild8":
         case "wild10":
+        case "wild20":
+        case "wild69":
+        case "wild100":
           return `+${getDrawAmount(card.value)}`;
+        case "wild_trade":
+          return "TK";
         case "z_swap":
           return "ZS";
         case "z_shield":
@@ -227,7 +251,7 @@ export function UnoCard({
     );
   };
 
-  const medallionSurface = isZCard
+  const medallionSurface = isZCard || isTrade
     ? "card-medallion-z"
     : isWild
     ? "card-medallion-wild"
@@ -248,15 +272,22 @@ export function UnoCard({
       case "wild6":
       case "wild8":
       case "wild10":
+      case "wild20":
+      case "wild69":
+      case "wild100": {
+        const amount = getDrawAmount(card.value);
         return (
           <span
-            className={`card-ink font-display font-bold leading-none text-white ${
-              card.value === "wild10" ? s.mega10 : s.plus
-            }`}
+            className={`card-ink font-display font-bold leading-none ${
+              isUltra ? "text-amber-100 card-ultra-ink" : "text-white"
+            } ${amount >= 100 ? s.mega100 : amount >= 10 ? s.mega10 : s.plus}`}
           >
-            +{getDrawAmount(card.value)}
+            +{amount}
           </span>
         );
+      }
+      case "wild_trade":
+        return <ArrowLeftRight className={`${s.icon} text-white stroke-[3] card-icon-ink`} />;
       case "z_swap":
         return <Shuffle className={`${s.icon} text-amber-300 stroke-[2.8] card-icon-ink`} />;
       case "z_shield":
@@ -277,7 +308,8 @@ export function UnoCard({
         card.value === "draw2" ||
         card.value === "wild" ||
         isZCard ||
-        isMega
+        isMega ||
+        isTrade
         ? getCardDisplayName(card.value)
         : null
       : null;
@@ -299,7 +331,7 @@ export function UnoCard({
       aria-label={label}
       title={label}
       data-skin={skin}
-      className={`uz-card uz-c-${kind} group relative select-none text-left transition-all duration-200 ${s.dims} ${bgStyle} ${textContrast} border-[3px] ${
+      className={`uz-card uz-c-${kind} ${isUltra ? "uz-ultra-card" : ""} group relative select-none text-left transition-all duration-200 ${s.dims} ${bgStyle} ${textContrast} border-[3px] ${
         isJumpIn
           ? "border-amber-300 ring-4 ring-amber-400/70 shadow-xl shadow-amber-500/35"
           : playable
@@ -317,12 +349,14 @@ export function UnoCard({
         <div className="uz-rays absolute inset-0 card-rays" />
         {/* Danger pulse on Super draw cards */}
         {isMega && <div className="uz-mega absolute inset-0 card-mega-pulse" />}
+        {/* Molten gold shimmer on the absurd +20/+69/+100 tier */}
+        {isUltra && <div className="uz-ultra absolute inset-0 card-ultra-shimmer" />}
         {/* Top gloss */}
         <div className="uz-gloss absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/30 to-transparent" />
         {/* Bottom shade */}
         <div className="uz-shade absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/20 to-transparent" />
         {/* Holographic sweep on special cards */}
-        {isZCard && <div className="uz-holo absolute inset-0 card-holo" />}
+        {(isZCard || isTrade) && <div className="uz-holo absolute inset-0 card-holo" />}
         {/* Printed inner frame */}
         <div className={`uz-frame absolute inset-[3px] ${s.frameRadius} border border-white/35`} />
       </div>

@@ -12,6 +12,25 @@
   0%, 100% { opacity: 0.35; transform: scale(0.92); }
   50% { opacity: 0.95; transform: scale(1.08); }
 }
+/* Ultra tier (+20/+69/+100): molten gold sweep + gold rim */
+.card-ultra-shimmer {
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 236, 160, 0.75) 46%, rgba(255, 200, 60, 0.25) 52%, transparent 66%);
+  background-size: 260% 100%;
+  mix-blend-mode: overlay;
+  animation: ultra-sweep 2.2s linear infinite;
+}
+@keyframes ultra-sweep {
+  from { background-position: 130% 0; }
+  to { background-position: -130% 0; }
+}
+.uz-card.uz-ultra-card {
+  border-color: #fcd34d;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 18px -2px rgba(251, 191, 36, 0.75), 0 12px 22px -8px rgba(0, 0, 0, 0.6);
+}
+.card-ultra-ink {
+  text-shadow: 0 2px 0 #7c2d12, 0 0 10px rgba(251, 191, 36, 0.9);
+}
+
 .card-mega-pulse {
   background: radial-gradient(circle at 50% 50%, rgba(255, 90, 40, 0.6), transparent 62%);
   mix-blend-mode: screen;
@@ -36,6 +55,8 @@
 [data-skin="nusantara"].uz-c-zswap { --b1: #7a3380; --b2: #2a0b2c; --ink: #4a1550; }
 [data-skin="nusantara"].uz-c-zshield { --b1: #177a82; --b2: #062a2d; --ink: #0b4a50; }
 [data-skin="nusantara"].uz-c-mega { --b1: #9a1414; --b2: #1a0303; --ink: #7a1010; }
+[data-skin="nusantara"].uz-c-trade { --b1: #1f7a6a; --b2: #062a26; --ink: #0b4a42; }
+[data-skin="nusantara"].uz-ultra-card { --b1: #c9951f; --b2: #3a0505; --ink: #6b1010; }
 
 [data-skin="nusantara"] .uz-tex {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23f3d08a' stroke-opacity='0.5' stroke-width='1'%3E%3Cellipse cx='6' cy='6' rx='6.3' ry='3' transform='rotate(45 6 6)'/%3E%3Cellipse cx='18' cy='18' rx='6.3' ry='3' transform='rotate(45 18 18)'/%3E%3Cellipse cx='18' cy='6' rx='6.3' ry='3' transform='rotate(-45 18 6)'/%3E%3Cellipse cx='6' cy='18' rx='6.3' ry='3' transform='rotate(-45 6 18)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='1.3' fill='%23f3d08a' fill-opacity='0.75'/%3E%3Ccircle cx='0' cy='0' r='1.3' fill='%23f3d08a' fill-opacity='0.75'/%3E%3Ccircle cx='24' cy='0' r='1.3' fill='%23f3d08a' fill-opacity='0.75'/%3E%3Ccircle cx='0' cy='24' r='1.3' fill='%23f3d08a' fill-opacity='0.75'/%3E%3Ccircle cx='24' cy='24' r='1.3' fill='%23f3d08a' fill-opacity='0.75'/%3E%3C/svg%3E");
@@ -118,6 +139,8 @@
 [data-skin="cyber"].uz-c-zswap { --neon: #ff00ff; }
 [data-skin="cyber"].uz-c-zshield { --neon: #00fff0; }
 [data-skin="cyber"].uz-c-mega { --neon: #ff3131; }
+[data-skin="cyber"].uz-c-trade { --neon: #3dffb5; }
+[data-skin="cyber"].uz-ultra-card { --neon: #ffd400; }
 [data-skin="cyber"].uz-back { --neon: #b967ff; }
 
 /* Outer neon bloom */
@@ -240,6 +263,11 @@
   --c: #ffd400;
   background: repeating-linear-gradient(-45deg, #161616 0 9px, #ffd400 9px 18px);
 }
+[data-skin="street"].uz-c-mega.uz-ultra-card {
+  --c: #ff3b30;
+  background: repeating-linear-gradient(-45deg, #161616 0 9px, #ff3b30 9px 18px);
+}
+[data-skin="street"].uz-c-trade { --c: #3ee0a0; --c2: #0b5e57; background: linear-gradient(168deg, #16b981 0 56%, #0b4f5e 56.5% 100%); }
 
 [data-skin="street"] .uz-tex {
   background-image: radial-gradient(rgba(0, 0, 0, 0.32) 0.9px, transparent 1.35px);
@@ -332,6 +360,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card-mega-pulse,
+  .card-ultra-shimmer,
   [data-skin="cyber"] .uz-glyph {
     animation: none !important;
   }

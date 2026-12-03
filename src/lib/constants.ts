@@ -60,6 +60,7 @@ export const DEFAULT_CHAOS_SETTINGS: RoomSettings = {
   jump_in: false,
   z_cards: true,
   mega_draw: false,
+  hand_trade: false,
 };
 
 export const DEFAULT_KLASIK_SETTINGS: RoomSettings = {
@@ -69,6 +70,7 @@ export const DEFAULT_KLASIK_SETTINGS: RoomSettings = {
   jump_in: false,
   z_cards: false,
   mega_draw: false,
+  hand_trade: false,
 };
 
 export const DEFAULT_SUPER_CHAOS_SETTINGS: RoomSettings = {
@@ -78,6 +80,7 @@ export const DEFAULT_SUPER_CHAOS_SETTINGS: RoomSettings = {
   jump_in: false,
   z_cards: true,
   mega_draw: true,
+  hand_trade: true,
 };
 
 export const MODE_LABEL: Record<RoomSettings["mode"], string> = {
@@ -99,13 +102,25 @@ export function getDrawAmount(value: CardValue): number {
       return 8;
     case "wild10":
       return 10;
+    case "wild20":
+      return 20;
+    case "wild69":
+      return 69;
+    case "wild100":
+      return 100;
     default:
       return 0;
   }
 }
 
+/** Super draw cards: +6 and up. */
 export function isMegaDraw(value: CardValue): boolean {
-  return value === "wild6" || value === "wild8" || value === "wild10";
+  return getDrawAmount(value) >= 6;
+}
+
+/** The absurd tier: +20 / +69 / +100. */
+export function isUltraDraw(value: CardValue): boolean {
+  return getDrawAmount(value) >= 20;
 }
 
 export const CARD_COLORS: CardColor[] = ["merah", "biru", "kuning", "hijau"];
@@ -183,6 +198,14 @@ export function getCardDisplayName(value: CardValue): string {
       return "Super +8";
     case "wild10":
       return "Super +10";
+    case "wild20":
+      return "Ultra +20";
+    case "wild69":
+      return "Ultra +69";
+    case "wild100":
+      return "Ultra +100";
+    case "wild_trade":
+      return "Tukar Kartu";
     case "z_swap":
       return "Z-Swap";
     case "z_shield":

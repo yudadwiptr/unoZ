@@ -193,6 +193,7 @@ export function useUnozGame() {
         soundEngine.play("wild4");
         break;
       case "z_swap":
+      case "hand_trade":
         soundEngine.play("z_swap");
         break;
       case "z_shield_reflect":

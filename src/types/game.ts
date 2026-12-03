@@ -19,6 +19,10 @@ export type CardValue =
   | "wild6"
   | "wild8"
   | "wild10"
+  | "wild20"
+  | "wild69"
+  | "wild100"
+  | "wild_trade"
   | "z_swap"
   | "z_shield";
 
@@ -36,8 +40,10 @@ export interface RoomSettings {
   seven_zero: boolean;
   jump_in: boolean;
   z_cards: boolean;
-  /** Super draw cards (+6 / +8 / +10). Optional for rooms saved before it existed. */
+  /** Super draw cards (+6 … +100). Optional for rooms saved before it existed. */
   mega_draw?: boolean;
+  /** "Tukar Kartu" wild: swap your whole hand with an opponent of your choice. */
+  hand_trade?: boolean;
 }
 
 export interface PlayerInfo {
@@ -77,6 +83,7 @@ export interface GameEffectEvent {
     | "z_shield_reflect"
     | "z_shield_arm"
     | "swap_seven"
+    | "hand_trade"
     | "rotate_zero"
     | "jump_in"
     | "unoz_call"

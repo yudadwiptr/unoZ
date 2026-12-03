@@ -72,8 +72,14 @@ const RULE_TOGGLES: RuleToggleItem[] = [
   },
   {
     key: "mega_draw",
-    label: "Kartu Super +6 / +8 / +10",
-    desc: "Kartu hukuman raksasa. Bisa ditumpuk sampai meja meledak.",
+    label: "Kartu Super +6 sampai +100",
+    desc: "+6, +8, +10 — plus Ultra +20, +69 & +100. Tumpuk sampai meja meledak.",
+    isNew: true,
+  },
+  {
+    key: "hand_trade",
+    label: "Kartu Tukar Kartu",
+    desc: "Wild yang menukar SEMUA kartumu dengan lawan pilihanmu.",
     isNew: true,
   },
 ];
@@ -119,11 +125,11 @@ const MODE_OPTIONS: ModeOption[] = [
   {
     id: "super_chaos",
     title: "Super Chaos",
-    desc: "Semua aturan + Kartu Super +6/+8/+10!",
+    desc: "Semua aturan + Super sampai +100 & Tukar Kartu!",
     icon: <Skull className="w-4 h-4" />,
     cards: [
-      { id: "ms1", color: "wild", value: "wild8" },
-      { id: "ms2", color: "wild", value: "wild10" },
+      { id: "ms1", color: "wild", value: "wild_trade" },
+      { id: "ms2", color: "wild", value: "wild100" },
     ],
     activeClass:
       "border-rose-500 bg-gradient-to-br from-rose-600/25 to-fuchsia-700/15 shadow-[0_0_0_3px_rgba(244,63,94,0.2),0_16px_34px_-12px_rgba(244,63,94,0.8)]",

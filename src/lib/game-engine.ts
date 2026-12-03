@@ -38,7 +38,11 @@ export function shuffleCards<T>(items: T[]): T[] {
   return arr;
 }
 
-export function createDeck(includeZCards: boolean, includeMegaDraw = false): Card[] {
+export function createDeck(
+  includeZCards: boolean,
+  includeMegaDraw = false,
+  includeHandTrade = false
+): Card[] {
   const deck: Card[] = [];
 
   for (const color of CARD_COLORS) {
@@ -74,6 +78,16 @@ export function createDeck(includeZCards: boolean, includeMegaDraw = false): Car
       deck.push({ id: makeId("w8"), color: "wild", value: "wild8" });
     }
     deck.push({ id: makeId("w10"), color: "wild", value: "wild10" });
+    // The absurd tier — one of each, may the odds be ever in your favour
+    deck.push({ id: makeId("w20"), color: "wild", value: "wild20" });
+    deck.push({ id: makeId("w69"), color: "wild", value: "wild69" });
+    deck.push({ id: makeId("w100"), color: "wild", value: "wild100" });
+  }
+
+  if (includeHandTrade) {
+    for (let i = 0; i < 3; i += 1) {
+      deck.push({ id: makeId("wt"), color: "wild", value: "wild_trade" });
+    }
   }
 
   if (includeZCards) {
@@ -153,7 +167,7 @@ export function createInitialGameState(
   // 7-0 and Jump-In were removed from the game; ignore them even on older rooms
   const settings: RoomSettings = { ...rawSettings, seven_zero: false, jump_in: false };
   const sortedPlayers = [...players].sort((a, b) => a.seatOrder - b.seatOrder);
-  const deck = createDeck(settings.z_cards, !!settings.mega_draw);
+  const deck = createDeck(settings.z_cards, !!settings.mega_draw, !!settings.hand_trade);
   const hands: Record<string, Card[]> = {};
 
   for (const player of sortedPlayers) {
@@ -211,7 +225,9 @@ export function isCardWild(card: Card): boolean {
     card.value === "wild" ||
     card.value === "wild4" ||
     card.value === "z_swap" ||
-    card.value === "z_shield"
+    card.value === "z_shield" ||
+    card.value === "wild_trade" ||
+    getDrawAmount(card.value) >= 6
   );
 }
 
@@ -296,7 +312,7 @@ export function canPlayCard(
     if (!state.settings.stacking) {
       return { playable: false, isJumpIn: false };
     }
-    // Stack only with an equal-or-bigger penalty card (+2 < +4 < +6 < +8 < +10)
+    // Stack only with an equal-or-bigger penalty card (+2 < +4 < … < +69 < +100)
     const topAmount = getDrawAmount(topCard.value);
     if (topAmount > 0) {
       return {
@@ -489,9 +505,17 @@ export function applyPlayCard(
     const amount = getDrawAmount(card.value);
     nextPendingDraw = state.pendingDraw + amount;
     nextPendingFrom = playerToken;
+    const shout =
+      amount >= 100
+        ? `KIAMAT +100! ${actor.nickname} menjatuhkan kartu terlarang`
+        : amount === 69
+        ? `NICE. +69! ${actor.nickname} nggak ada akhlak`
+        : amount >= 20
+        ? `ULTRA +${amount}! ${actor.nickname} membakar meja`
+        : `SUPER +${amount}! ${actor.nickname} meledakkan meja`;
     event = makeEvent(
       "wild4",
-      `SUPER +${amount}! ${actor.nickname} meledakkan meja ke warna ${COLOR_META[nextActiveColor].name}! Total hukuman +${nextPendingDraw}!`,
+      `${shout} ke warna ${COLOR_META[nextActiveColor].name}! Total hukuman +${nextPendingDraw}!`,
       { actorToken: playerToken, shake: true }
     );
   } else if (card.value === "z_shield") {
@@ -528,6 +552,27 @@ export function applyPlayCard(
         `${actor.nickname} mengaktifkan Tameng Z-Shield & memilih warna ${COLOR_META[nextActiveColor].name}!`,
         { actorToken: playerToken }
       );
+    }
+  } else if (card.value === "wild_trade") {
+    if (remainingAfterPlay > 0 && nextPlayers.length > 1) {
+      if (nextPlayers.length === 2) {
+        const otherPlayer = nextPlayers.find((p) => p.token !== playerToken)!;
+        const temp = nextHands[playerToken];
+        nextHands[playerToken] = nextHands[otherPlayer.token];
+        nextHands[otherPlayer.token] = temp;
+        event = makeEvent(
+          "hand_trade",
+          `TUKAR KARTU! ${actor.nickname} merampas semua kartu ${otherPlayer.nickname}! Warna jadi ${COLOR_META[nextActiveColor].name}.`,
+          { actorToken: playerToken, targetToken: otherPlayer.token, shake: true }
+        );
+      } else {
+        nextPendingAction = { type: "CHOOSE_SWAP_TARGET", playerToken };
+        event = makeEvent(
+          "hand_trade",
+          `TUKAR KARTU! ${actor.nickname} lagi milih korban buat tukar semua kartu...`,
+          { actorToken: playerToken }
+        );
+      }
     }
   } else if (card.value === "z_swap") {
     if (remainingAfterPlay > 0) {
@@ -756,9 +801,9 @@ export function applySwapTarget(
     unozPanicPos: panic.unozPanicPos,
     unozPanicTargetToken: panic.unozPanicTargetToken,
     lastEvent: makeEvent(
-      "swap_seven",
-      `Tukar Kartu 7! ${actor.nickname} bertukar kartu dengan ${targetPlayer.nickname}!`,
-      { actorToken: playerToken, targetToken }
+      "hand_trade",
+      `TUKAR KARTU! ${actor.nickname} bertukar semua kartu dengan ${targetPlayer.nickname}!`,
+      { actorToken: playerToken, targetToken, shake: true }
     ),
     turnNumber: state.turnNumber + 1,
   };

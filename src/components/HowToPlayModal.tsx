@@ -223,7 +223,7 @@ export function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
                 </h4>
                 <p className="text-xs leading-relaxed">
                   Lawan lempar +2? Balas pakai kartu penambah yang <strong>sama atau lebih
-                  besar</strong> (+2 → +4 → +6 → +8 → +10) biar hukumannya makin gede buat
+                  besar</strong> (+2 → +4 → +6 → +8 → +10 → +20 → +69 → +100) biar hukumannya makin gede buat
                   pemain berikutnya!
                 </p>
               </div>
@@ -247,6 +247,42 @@ export function HowToPlayModal({ open, onClose }: HowToPlayModalProps) {
                     Kartu ganti warna dengan hukuman raksasa. Aktif di mode{" "}
                     <strong>Super Chaos</strong> (atau nyalakan &ldquo;Kartu Super&rdquo; di
                     Lobby). Bisa ditumpuk, bisa dipantulkan Z-Shield. Siap-siap meja meledak!
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/40">
+                <div className="flex shrink-0 -space-x-6">
+                  <div className="-rotate-12">
+                    <UnoCard card={{ id: "du20", color: "wild", value: "wild20" }} size="xs" />
+                  </div>
+                  <div className="-translate-y-1">
+                    <UnoCard card={{ id: "du69", color: "wild", value: "wild69" }} size="xs" />
+                  </div>
+                  <div className="rotate-12">
+                    <UnoCard card={{ id: "du100", color: "wild", value: "wild100" }} size="xs" />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-amber-600 dark:text-amber-300">
+                    Kartu Ultra +20 / +69 / +100
+                  </h4>
+                  <p className="text-xs leading-relaxed">
+                    Cuma ada satu dari masing-masing di dek Super Chaos. Bisa ditumpuk di atas
+                    kartu apa pun yang lebih kecil, jadi +10 bisa dibalas +100. Semoga bukan
+                    kamu yang kena.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/40">
+                <div className="shrink-0">
+                  <UnoCard card={{ id: "dtk", color: "wild", value: "wild_trade" }} size="sm" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-emerald-600 dark:text-emerald-300">Tukar Kartu</h4>
+                  <p className="text-xs leading-relaxed">
+                    Kartu ganti warna yang menukar <strong>semua</strong> kartumu dengan lawan
+                    pilihanmu. Kartumu banyak, lawan tinggal 1? Rampas! Aktif di Super Chaos
+                    (atau nyalakan &ldquo;Kartu Tukar Kartu&rdquo; di Lobby).
                   </p>
                 </div>
               </div>

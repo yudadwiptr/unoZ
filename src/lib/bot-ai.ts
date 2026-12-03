@@ -105,6 +105,22 @@ export function decideBotMove(
     }
   }
 
+  // Tukar Kartu: steal a smaller hand when the gap is worth it (or someone is about to win)
+  const trade = playableCards.find((c) => c.value === "wild_trade");
+  if (trade) {
+    const handAfter = hand.length - 1;
+    const smallestOther = state.players
+      .filter((p) => p.token !== botToken)
+      .sort((a, b) => a.cardCount - b.cardCount)[0];
+    if (smallestOther && (handAfter - smallestOther.cardCount >= 3 || smallestOther.cardCount <= 1)) {
+      return {
+        type: "PLAY_CARD",
+        cardId: trade.id,
+        chosenColor: pickBestColor(hand.filter((c) => c.id !== trade.id)),
+      };
+    }
+  }
+
   // Someone is about to win: drop the biggest Super draw card we hold
   if (minOpponentCards <= 2) {
     const mega = playableCards
@@ -140,8 +156,12 @@ export function decideBotMove(
     return { type: "PLAY_CARD", cardId: scored[0].id };
   }
 
-  // Play wild card
-  const chosen = playableCards[0];
+  // Play wild card — but never hand our (smaller) hand away with a pointless Tukar Kartu
+  const sensibleWilds = playableCards.filter((c) => c.value !== "wild_trade");
+  if (sensibleWilds.length === 0) {
+    return { type: "DRAW_CARD" };
+  }
+  const chosen = sensibleWilds.sort((a, b) => getDrawAmount(a.value) - getDrawAmount(b.value))[0];
   return {
     type: "PLAY_CARD",
     cardId: chosen.id,

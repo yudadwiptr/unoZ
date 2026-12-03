@@ -26,10 +26,10 @@ export function SwapTargetModal({
             <ArrowLeftRight className="w-6 h-6" />
           </div>
           <h3 className="font-display font-bold text-2xl text-slate-900 dark:text-white pt-1">
-            Aturan Angka 7!
+            Tukar Kartu!
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Pilih pemain yang ingin kamu tukar semua kartunya!
+            Pilih korban — semua kartumu ditukar dengan kartunya!
           </p>
         </div>
 
